@@ -55,7 +55,9 @@ select,input[type=text],input[type=password]{width:100%;font-size:16px;padding:1
     <div class="hint">2-page bill? Take the first photo, then tap the camera again for the next page.</div></div>
   <div class="card"><label class="f">Against an order? (optional)</label><select id="ordVendor"></select><div id="ordList"></div>
     <div class="hint">Only for orders logged in the Orders tab. Tick the order this bill is for.</div></div>
-  <div class="card"><label class="f">Note (optional)</label><input id="note" type="text" placeholder="e.g. L.R. no. if not on the bill"></div>
+  <div class="card"><label class="f">LR number(s) (grey / printing bills)</label><input id="lrs" type="text" inputmode="numeric" placeholder="e.g. 16991, 17000">
+    <div class="sub" style="margin:4px 0 0">Only the L.R. no. of the cloth. Several? Separate with commas. Not the bill no.</div></div>
+  <div class="card"><label class="f">Note (optional)</label><input id="note" type="text" placeholder="Anything else, e.g. short quantity"></div>
   <button id="goBill" class="go" disabled>Submit bill</button>
 </div>
 
@@ -169,7 +171,7 @@ $("pick").onchange = function (e) { add(e.target.files); e.target.value = ""; };
 $("goBill").onclick = function () {
   if (busy) return; busy = true; err(""); $("goBill").textContent = "Uploading…"; check();
   var ids = Array.prototype.map.call($("ordList").querySelectorAll("input:checked"), function (b) { return b.value; });
-  api({action: "upload", name: me, pin: pin, type: $("type").value, note: $("note").value, orderIds: ids,
+  api({action: "upload", name: me, pin: pin, type: $("type").value, note: $("note").value, lrs: $("lrs").value, orderIds: ids,
        files: pages.map(function (p) { return {name: p.name, mime: p.mime, data: p.data}; })})
     .then(function (r) {
       busy = false; $("goBill").textContent = "Submit bill";
@@ -181,7 +183,7 @@ $("goBill").onclick = function () {
     }, fail);
 };
 $("again").onclick = function () {
-  pages = []; $("note").value = ""; $("ordVendor").value = ""; renderOrd(); render();
+  pages = []; $("note").value = ""; $("lrs").value = ""; $("ordVendor").value = ""; renderOrd(); render();
   show("main"); check(); window.scrollTo(0, 0);
 };
 
